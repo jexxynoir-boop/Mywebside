@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DARKPIRATES – Elite Shadow Market</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', 'Poppins', sans-serif;
+            background: #0a0a0f;
+            color: #fff;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .logo {
+            font-size: 28px;
+            font-weight: 900;
+            color: #00ffcc;
+            letter-spacing: 2px;
+        }
+        .logo span {
+            font-size: 11px;
+            color: #666;
+            display: block;
+            font-weight: 400;
+            letter-spacing: 3px;
+        }
+        .nav a {
+            color: #666;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+        .nav a:hover { color: #00ffcc; }
+        .hero {
+            text-align: center;
+            padding: 40px 20px 30px;
+        }
+        .hero h1 {
+            font-size: 38px;
+            font-weight: 900;
+            color: #00ffcc;
+            letter-spacing: 2px;
+        }
+        .hero p {
+            color: #666;
+            font-size: 15px;
+            max-width: 500px;
+            margin: 8px auto;
+        }
+        .badge-premium {
+            display: inline-block;
+            background: rgba(0,255,204,0.1);
+            padding: 6px 20px;
+            border-radius: 30px;
+            color: #00ffcc;
+            font-size: 11px;
+            border: 1px solid rgba(0,255,204,0.15);
+            letter-spacing: 1px;
+        }
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 25px;
+            margin: 35px 0;
+        }
+        .card-item {
+            background: #11111a;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #1a1a2e;
+            transition: 0.4s;
+            position: relative;
+        }
+        .card-item:hover {
+            border-color: #00ffcc;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(0,255,204,0.05);
+        }
+        .card-item .card-number {
+            font-size: 22px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            color: #fff;
+            letter-spacing: 3px;
+            margin-bottom: 6px;
+        }
+        .card-item .card-number .hidden {
+            color: #555;
+            letter-spacing: 2px;
+        }
+        .card-item .card-details {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+        .card-item .card-details span { color: #aaa; }
+        .card-item .card-billing {
+            color: #555;
+            font-size: 12px;
+            margin: 4px 0;
+            font-family: 'Courier New', monospace;
+        }
+        .card-item .card-balance {
+            color: #00ffcc;
+            font-size: 14px;
+            font-weight: 600;
+            margin: 6px 0;
+        }
+        .card-item .price {
+            font-size: 24px;
+            font-weight: 700;
+            color: #fff;
+            margin: 10px 0;
+        }
+        .card-item .price small {
+            font-size: 13px;
+            color: #666;
+            font-weight: 400;
+        }
+        .card-item .reveal-hint {
+            color: #444;
+            font-size: 11px;
+            margin-bottom: 8px;
+            font-style: italic;
+        }
+        .btn-buy {
+            display: block;
+            width: 100%;
+            padding: 14px;
+            background: #00ffcc;
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-align: center;
+            letter-spacing: 1px;
+        }
+        .btn-buy:hover {
+            background: #00ddbb;
+            transform: scale(1.01);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.92);
+            backdrop-filter: blur(10px);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal.active { display: flex; }
+        .modal-box {
+            background: #15151f;
+            border-radius: 20px;
+            padding: 35px;
+            max-width: 480px;
+            width: 100%;
+            border: 1px solid #1a1a2e;
+            max-height: 95vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        .modal-box h2 {
+            color: #00ffcc;
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+        .modal-box .sub {
+            color: #666;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+        .modal-box .amount {
+            font-size: 30px;
+            font-weight: 700;
+            color: #fff;
+            margin: 10px 0 20px;
+        }
+        .modal-box .amount small { font-size: 14px; color: #666; }
+        .modal-box label {
+            color: #888;
+            font-size: 12px;
+            display: block;
+            margin: 14px 0 4px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+        .modal-box input {
+            width: 100%;
+            padding: 12px 16px;
+            background: #0d0d15;
+            border: 1px solid #222;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 14px;
+        }
+        .modal-box input:focus {
+            border-color: #00ffcc;
+            outline: none;
+        }
+        .modal-box .full-card {
+            background: #0d0d15;
+            border-radius: 10px;
+            padding: 14px;
+            border: 1px solid #1a1a2e;
+            margin: 12px 0;
+        }
+        .modal-box .full-card .label {
+            color: #555;
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .modal-box .full-card .value {
+            color: #00ffcc;
+            font-size: 18px;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            margin-top: 4px;
+        }
+        .qr-section {
+            background: #0d0d15;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            border: 1px solid #1a1a2e;
+            margin: 15px 0;
+        }
+        .qr-section img {
+            max-width: 180px;
+            border-radius: 10px;
+            background: #fff;
+            padding: 8px;
+        }
+        .qr-section .upi-id {
+            color: #00ffcc;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .qr-section p {
+            color: #555;
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        .btn-verify {
+            width: 100%;
+            padding: 14px;
+            background: #00ffcc;
+            border: none;
+            border-radius: 10px;
+            color: #000;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: 0.3s;
+        }
+        .btn-verify:hover { background: #00ddbb; }
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 20px;
+            color: #555;
+            font-size: 28px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .close-modal:hover { color: #fff; }
+        .footer {
+            text-align: center;
+            padding: 25px 0;
+            border-top: 1px solid rgba(255,255,255,0.03);
+            color: #333;
+            font-size: 12px;
+            margin-top: 40px;
+        }
+        .footer .highlight { color: #00ffcc; }
+        .owner-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.85);
+            padding: 10px 18px;
+            border-radius: 30px;
+            border: 1px solid #00ffcc;
+            font-size: 11px;
+            color: #666;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .owner-control .toggle {
+            width: 36px;
+            height: 18px;
+            background: #222;
+            border-radius: 20px;
+            cursor: pointer;
+            position: relative;
+            transition: 0.3s;
+        }
+        .owner-control .toggle.active { background: #00ffcc; }
+        .owner-control .toggle::before {
+            content: '';
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            background: #fff;
+            border-radius: 50%;
+            top: 2px;
+            left: 2px;
+            transition: 0.3s;
+        }
+        .owner-control .toggle.active::before { left: 20px; }
+        .owner-control .status-text { color: #00ffcc; font-weight: 600; }
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 28px; }
+            .nav a { margin-left: 12px; font-size: 11px; }
+            .modal-box { padding: 20px; }
+            .cards-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header class="header">
+        <div class="logo">
+            DARKPIRATES
+            <span>Elite Shadow Market</span>
+        </div>
+        <nav class="nav">
+            <a href="#">Market</a>
+            <a href="#">How It Works</a>
+            <a href="#">Support</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <h1>Premium Credit Cards</h1>
+        <p>Non-VBV • High Balance • Instant Delivery</p>
+        <div class="badge-premium">ENCRYPTED • NO OTP REQUIRED • 24/7</div>
+    </section>
+
+    <div class="cards-grid" id="cardGrid">
+        <!-- CARD 1 -->
+        <div class="card-item">
+            <div class="card-number">4628 45<span class="hidden">** ****</span> 4865</div>
+            <div class="card-details">
+                <span>Expiry: 03/28</span>
+                <span>CVV: <span style="color:#555;">***</span></span>
+                <span>Country: Singapore</span>
+            </div>
+            <div class="card-billing">VISA PLATINUM RETAIL</div>
+            <div class="card-balance">Limit: ₹25,000</div>
+            <div class="price">₹1,200 <small>INR</small></div>
+            <div class="reveal-hint">🔒 Full card visible after payment</div>
+            <button class="btn-buy" onclick="openModal('₹1,200', '4628 4500 5022 4865', '03/28', '431', 'VISA PLATINUM', 'Singapore', '₹25,000', '4628 45** **** 4865')">BUY NOW</button>
+        </div>
+
+        <!-- CARD 2 -->
+        <div class="card-item">
+            <div class="card-number">6011 00<span class="hidden">** ****</span> 6632</div>
+            <div class="card-details">
+                <span>Expiry: 03/30</span>
+                <span>CVV: <span style="color:#555;">***</span></span>
+                <span>Country: USA</span>
+            </div>
+            <div class="card-billing">DISCOVER CREDIT PREMIUM</div>
+            <div class="card-balance">Limit: ₹35,000</div>
+            <div class="price">₹1,800 <small>INR</small></div>
+            <div class="reveal-hint">🔒 Full card visible after payment</div>
+            <button class="btn-buy" onclick="openModal('₹1,800', '6011 0084 4156 6632', '03/30', '322', 'DISCOVER PREMIUM', 'USA', '₹35,000', '6011 00** **** 6632')">BUY NOW</button>
+        </div>
+
+        <!-- CARD 3 -->
+        <div class="card-item">
+            <div class="card-number">6011 01<span class="hidden">** ****</span> 5521</div>
+            <div class="card-details">
+                <span>Expiry: 06/30</span>
+                <span>CVV: <span style="color:#555;">***</span></span>
+                <span>Country: USA</span>
+            </div>
+            <div class="card-billing">DISCOVER CREDIT REWARDS</div>
+            <div class="card-balance">Limit: ₹15,000</div>
+            <div class="price">₹800 <small>INR</small></div>
+            <div class="reveal-hint">🔒 Full card visible after payment</div>
+            <button class="btn-buy" onclick="openModal('₹800', '6011 0113 1831 5521', '06/30', '031', 'DISCOVER REWARDS', 'USA', '₹15,000', '6011 01** **** 5521')">BUY NOW</button>
+        </div>
+
+        <!-- CARD 4 -->
+        <div class="card-item">
+            <div class="card-number">4020 87<span class="hidden">** ****</span> 9889</div>
+            <div class="card-details">
+                <span>Expiry: 02/30</span>
+                <span>CVV: <span style="color:#555;">***</span></span>
+                <span>Country: USA</span>
+            </div>
+            <div class="card-billing">VISA DEBIT CLASSIC</div>
+            <div class="card-balance">Limit: ₹18,000</div>
+            <div class="price">₹950 <small>INR</small></div>
+            <div class="reveal-hint">🔒 Full card visible after payment</div>
+            <button class="btn-buy" onclick="openModal('₹950', '4020 8701 4374 9889', '02/30', '745', 'VISA CLASSIC', 'USA', '₹18,000', '4020 87** **** 9889')">BUY NOW</button>
+        </div>
+
+        <!-- CARD 5 -->
+        <div class="card-item">
+            <div class="card-number">6011 49<span class="hidden">** ****</span> 5581</div>
+            <div class="card-details">
+                <span>Expiry: 04/27</span>
+                <span>CVV: <span style="color:#555;">***</span></span>
+                <span>Country: USA</span>
+            </div>
+            <div class="card-billing">DISCOVER CONSUMER PREMIUM</div>
+            <div class="card-balance">Limit: ₹60,000</div>
+            <div class="price">₹2,355 <small>INR</small></div>
+            <div class="reveal-hint">🔒 Full card visible after payment</div>
+            <button class="btn-buy" onclick="openModal('₹2,355', '6011 4994 4085 5581', '04/27', '742', 'DISCOVER PREMIUM', 'USA', '₹60,000', '6011 49** **** 5581')">BUY NOW</button>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <p>2026 <span class="highlight">DARKPIRATES</span> • Elite Shadow Market</p>
+        <p style="font-size:10px;color:#222;margin-top:4px;">ENCRYPTED TRANSACTIONS • 24/7 SUPPORT</p>
+    </footer>
+</div>
+
+<!-- Owner Control -->
+<div class="owner-control">
+    <span>OWNER</span>
+    <span class="status-text" id="shopStatus">LIVE</span>
+    <div class="toggle active" id="shopToggle" onclick="toggleShop()"></div>
+</div>
+
+<!-- Payment Modal -->
+<div class="modal" id="paymentModal">
+    <div class="modal-box">
+        <span class="close-modal" onclick="closeModal()">&times;</span>
+        <h2>Complete Purchase</h2>
+        <p class="sub">Pay via UPI • Enter UTR • Get Full Card</p>
+
+        <div style="margin:12px 0;padding:12px;background:#0d0d15;border-radius:10px;">
+            <div style="color:#666;font-size:11px;">Selected Card</div>
+            <div style="color:#fff;font-weight:600;font-size:16px;" id="selectedCard">VISA **** 4865</div>
+            <div style="color:#555;font-size:12px;margin-top:4px;" id="cardDetails">Exp: 03/28 • CVV: *** • Singapore</div>
+        </div>
+
+        <div class="amount" id="paymentAmount">₹1,200 <small>INR</small></div>
+
+        <div class="qr-section">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=jeet1212@fam&pn=DarkPirates&am=1200" alt="QR Code" id="qrImage">
+            <div class="upi-id">jeet1212@fam</div>
+            <p>Scan with GPay / PhonePe / Paytm</p>
+        </div>
+
+        <label>UTR NUMBER (after payment)</label>
+        <input type="text" id="utrNumber" placeholder="Enter UTR number">
+
+        <label>EMAIL ADDRESS</label>
+        <input type="email" id="emailAddress" placeholder="your@email.com">
+
+        <label>TELEGRAM USERNAME</label>
+        <input type="text" id="telegramUser" placeholder="@username">
+
+        <div class="full-card" style="display:none;" id="fullCardReveal">
+            <div class="label">Full Card Details (After Verification)</div>
+            <div class="value" id="fullCardValue">**** **** **** ****</div>
+            <div style="color:#555;font-size:12px;margin-top:6px;">CVV: <span id="fullCvv">***</span> • Exp: <span id="fullExp">**/****</span></div>
+        </div>
+
+        <button class="btn-verify" onclick="verifyPayment()">VERIFY PAYMENT</button>
+    </div>
+</div>
+
+<script>
+    // ============================================
+    // CONFIGURATION
+    // ============================================
+    const BOT_TOKEN = '8966630635:AAEWTMrgqmAjBRWmmpckE2ObwJgAmOLmuHY';
+    const CHAT_ID = 'YOUR_CHAT_ID';
+
+    function sendTelegramNotification(message) {
+        const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
+        fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ chat_id: CHAT_ID, text: message, parse_mode: 'HTML' })
+        }).catch(err => console.error('Telegram error:', err));
+    }
+
+    // ============================================
+    // MODAL FUNCTIONS
+    // ============================================
+    let currentCardData = {};
+
+    function openModal(price, card, exp, cvv, type, country, limit, hidden) {
+        if (!document.getElementById('shopToggle').classList.contains('active')) {
+            alert('Shop is currently offline.');
+            return;
+        }
+        currentCardData = { card, exp, cvv, type, country, limit, price, hidden };
+
+        document.getElementById('paymentModal').classList.add('active');
+        document.getElementById('paymentAmount').innerHTML = price + ' <small>INR</small>';
+        document.getElementById('selectedCard').innerHTML = type + ' **** ' + card.slice(-4);
+        document.getElementById('cardDetails').innerHTML = 'Exp: ' + exp + ' • CVV: *** • ' + country + ' • Limit: ' + limit;
+        document.getElementById('fullCardReveal').style.display = 'none';
+        document.getElementById('fullCardValue').textContent = '**** **** **** ****';
+        document.getElementById('fullCvv').textContent = '***';
+        document.getElementById('fullExp').textContent = '**/****';
+
+        const qrImg = document.getElementById('qrImage');
+        if (qrImg) {
+            const amt = price.replace('₹', '').replace(',', '');
+            qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=upi://pay?pa=jeet1212@fam&pn=DarkPirates&am=' + amt;
+        }
+    }
+
+    function closeModal() {
+        document.getElementById('paymentModal').classList.remove('active');
+    }
+
+    // ============================================
+    // VERIFY PAYMENT + REVEAL FULL CARD
+    // ============================================
+    function verifyPayment() {
+        const utr = document.getElementById('utrNumber').value.trim();
+        const email = document.getElementById('emailAddress').value.trim();
+        const tg = document.getElementById('telegramUser').value.trim();
+
+        if (!utr || utr.length < 6) {
+            alert('Please enter a valid UTR number');
+            return;
+        }
+        if (!email) {
+            alert('Please enter your email address');
+            return;
+        }
+        if (!tg) {
+            alert('Please enter your Telegram username');
+            return;
+        }
+
+        // Reveal full card
+        document.getElementById('fullCardReveal').style.display = 'block';
+        document.getElementById('fullCardValue').textContent = currentCardData.card;
+        document.getElementById('fullCvv').textContent = currentCardData.cvv;
+        document.getElementById('fullExp').textContent = currentCardData.exp;
+
+        // Send Telegram notification with full card
+        const msg = `
+NEW ORDER
+Card: ${currentCardData.card}
+Exp: ${currentCardData.exp} | CVV: ${currentCardData.cvv}
+Type: ${currentCardData.type}
+Country: ${currentCardData.country}
+Limit: ${currentCardData.limit}
+Price: ${currentCardData.price}
+UTR: ${utr}
+Email: ${email}
+Telegram: ${tg}
+        `;
+        sendTelegramNotification(msg);
+
+        document.querySelector('.btn-verify').textContent = '✅ CARD REVEALED';
+        document.querySelector('.btn-verify').style.background = '#00ff44';
+        document.querySelector('.btn-verify').disabled = true;
+    }
+
+    // ============================================
+    // OWNER CONTROL
+    // ============================================
+    function toggleShop() {
+        const toggle = document.getElementById('shopToggle');
+        const status = document.getElementById('shopStatus');
+        toggle.classList.toggle('active');
+        if (toggle.classList.contains('active')) {
+            status.innerText = 'LIVE';
+            status.style.color = '#00ffcc';
+            document.querySelectorAll('.btn-buy').forEach(btn => btn.disabled = false);
+        } else {
+            status.innerText = 'OFFLINE';
+            status.style.color = '#ff4444';
+            document.querySelectorAll('.btn-buy').forEach(btn => btn.disabled = true);
+        }
+    }
+
+    window.onclick = function(event) {
+        if (event.target === document.getElementById('paymentModal')) {
+            closeModal();
+        }
+    }
+</script>
+
+</body>
+</html>
